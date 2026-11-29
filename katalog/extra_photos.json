@@ -39,6 +39,17 @@
         "uploads/5103-new-04.jpg",
         "uploads/5103-new-05.jpg"
       ]
+    },
+    {
+      "art": "5120",
+      "color": "Синий",
+      "photos": [
+        "uploads/5120-blue-20261129-102539.jpg",
+        "uploads/5120-blue-20261129-102546.jpg",
+        "uploads/5120-blue-20261129-102535.jpg",
+        "uploads/5120-blue-20261129-102532.jpg",
+        "uploads/5120-blue-20261129-102542.jpg"
+      ]
     }
   ]
 }
