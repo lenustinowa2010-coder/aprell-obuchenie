@@ -569,20 +569,20 @@ function render(slug, anchor) {
     const cards = [...doc.querySelectorAll('.model-card')];
     const chips = [...doc.querySelectorAll('[data-model-chip]')];
     const count = doc.querySelector('#model-count');
-    const norm = s => String(s || '').toLowerCase().replace(/ё/g, 'е')
-      .replace(/[^0-9a-zа-я]+/gi, ' ').trim();
+    const searchEntries = new Map(cards.map(card => [card, window.catalogSearch.readEntries(card)]));
     modelQ.addEventListener('input', () => {
-      const words = norm(modelQ.value).split(/\s+/).filter(Boolean);
       let visible = 0;
       cards.forEach(card => {
-        const show = words.every(w => norm(card.dataset.modelNumber).includes(w));
+        const show = window.catalogSearch.matches(searchEntries.get(card), modelQ.value);
         card.hidden = !show;
         if (show) visible++;
       });
       chips.forEach(chip => {
-        chip.hidden = !words.every(w => norm(chip.dataset.modelChip).includes(w));
+        let id; try { id = decodeURIComponent(chip.getAttribute('href').split('/').pop()); } catch { id = ''; }
+        const card = cards.find(card => card.id === id);
+        chip.hidden = card ? card.hidden : !window.catalogSearch.matches([chip.dataset.modelChip], modelQ.value);
       });
-      count.textContent = visible ? `Показано: ${visible}` : 'Ничего не найдено';
+      count.textContent = visible ? `Показано: ${visible}` : 'Ничего не найдено. Попробуйте другой артикул или цвет.';
     });
     chips.forEach(chip => chip.addEventListener('click', e => {
       e.preventDefault();
@@ -655,7 +655,7 @@ function buildSearchIndex() {
     if (modelCards.length) {
       modelCards.forEach(card => {
         const name = card.querySelector('.model-art')?.textContent || 'Модель';
-        INDEX.push({ part: p, h2: name, id: card.id, text: card.textContent.trim() });
+        INDEX.push({ part: p, h2: name, id: card.id, text: card.textContent.trim(), catalogEntries: window.catalogSearch.readEntries(card) });
       });
       return;
     }
@@ -726,16 +726,17 @@ function search(q) {
   const arrivalWords = normalizeArrivalSearch(query).split(/\s+/).filter(Boolean);
   const arrivalHits = arrivalWords.length ? INDEX.filter(i => i.arrival &&
     arrivalWords.every(word => i.arrivalSearch.includes(word))) : [];
-  // Карточка модели со скриптами всегда предшествует поставкам.
-  // Артикул сохраняет карточку в выдаче и при уточнении цвета или срока.
-  const articles = query.match(/\d{4,}/g) || [];
   const catalogCard = i => ['models', 'accessories'].includes(i.part.slug) && i.id;
-  const modelHits = INDEX.filter(i => catalogCard(i) && (
-    re.test(i.text) || articles.some(art =>
-      (i.h2.match(/\d+/g) || []).some(number => Number(number) === Number(art)))
-  ));
+  const modelHits = INDEX.filter(catalogCard).flatMap(i => {
+    const matched = window.catalogSearch.matchingEntry(i.catalogEntries || [i.h2], query);
+    // A full article/colour query must match one variant, not unrelated words
+    // scattered across all colours in the same model card.
+    if (matched !== undefined) return [{...i, text:matched}];
+    if (!/\d/.test(query) && re.test(i.text)) return [i];
+    return [];
+  });
   const hits = [...modelHits, ...arrivalHits, ...sectionHits,
-    ...INDEX.filter(i => !i.arrival && !modelHits.includes(i) && re.test(i.text))];
+    ...INDEX.filter(i => !i.arrival && !catalogCard(i) && re.test(i.text))];
 
   if (isSampleSaleQuery(query)) {
     const sampleSale = state.parts.find(p => p.slug === '08-sample-sale');

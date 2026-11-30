@@ -338,6 +338,7 @@
       }
       pieces.push(variants(m.site));
       return `<details class="model-card" id="${id}"
+        data-model-search="${esc(JSON.stringify(window.catalogSearch.modelEntries(m)))}"
         data-model-number="${esc([m.art, m.full].filter(Boolean).join(' '))}">
         <summary class="model-summary">
           <span class="model-preview${modelKey(m.art) === '5111' ? ' model-preview-full' : ''}">${preview}</span>
@@ -356,9 +357,9 @@
     return `<p class="lead">Цены и фото приходят из базы каталога. Готовый текст —
       тот же, что в шаблонах амо: прочитать, подставить имя и цвет, отправить.</p>
       <div class="model-finder">
-        <label for="model-q">Найти модель по номеру</label>
+        <label for="model-q">Найти модель, артикул или цвет</label>
         <input id="model-q" type="search" inputmode="search" autocomplete="off"
-          placeholder="Например: 5114 или W5125">
+          placeholder="Например: F4630-D, далматин или 5120 бордовый">
         <p class="model-count" id="model-count">Показано: ${models.length}</p>
       </div>
       <div class="chips model-chips" aria-label="Все модели">${chips}</div>
