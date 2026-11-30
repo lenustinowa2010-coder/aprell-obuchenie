@@ -561,6 +561,7 @@ function render(slug, anchor) {
   [...wrap.childNodes].forEach(n => doc.appendChild(n));
   setupLazyMedia(doc);
   if (p.slug === "stock") unmountStock = window.mountStock?.(doc);
+  if (p.slug === "models") unmountStock = window.mountModelStock?.(doc);
   if (p.slug === "04-returns") window.mountReturns?.(doc);
 
   const modelQ = doc.querySelector('#model-q');

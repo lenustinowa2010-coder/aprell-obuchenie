@@ -1221,7 +1221,7 @@
      "oos": false
     },
     {
-     "a": "K4630",
+     "a": "F4630-K",
      "c": "Коровий принт",
      "u": "https://aprellshop.ru/catalog/sumka/mini-sumki/f4630-k",
      "i": [
@@ -1236,14 +1236,54 @@
      "oos": false
     },
     {
-     "a": "WS4630",
-     "c": "Змея",
+     "a": "WS4630-15",
+     "c": "Змеиный принт",
      "u": "https://aprellshop.ru/catalog/sumka/mini-sumki/ws4630-15",
      "i": [
       "https://aprellshop.ru/goods/4630-11/piton7.jpg",
       "https://aprellshop.ru/goods/4630-11/piton2.jpg",
       "https://aprellshop.ru/goods/4630-11/piton5.jpg",
       "https://aprellshop.ru/goods/4630-11/piton11.jpg"
+     ],
+     "price": 11900,
+     "oos": false
+    },
+    {
+     "a": "F4630-D",
+     "c": "Принт далматин",
+     "u": "https://aprellshop.ru/catalog/sumka/mini-sumki/f4630-d",
+     "i": [
+      "https://aprellshop.ru/goods/F4630-D/dd534.jpg"
+     ],
+     "price": 11900,
+     "oos": false
+    },
+    {
+     "a": "F4630-G",
+     "c": "Принт жираф",
+     "u": "https://aprellshop.ru/catalog/sumka/mini-sumki/f4630-g",
+     "i": [
+      "https://aprellshop.ru/goods/F4630-G/giraffe12.jpg"
+     ],
+     "price": 11900,
+     "oos": false
+    },
+    {
+     "a": "F4630-L",
+     "c": "Леопардовый принт",
+     "u": "https://aprellshop.ru/catalog/sumka/mini-sumki/f4630-l",
+     "i": [
+      "https://aprellshop.ru/goods/F4630-L/leo633.jpg"
+     ],
+     "price": 11900,
+     "oos": false
+    },
+    {
+     "a": "F4630-Z",
+     "c": "Принт зебра",
+     "u": "https://aprellshop.ru/catalog/sumka/mini-sumki/f4630-z",
+     "i": [
+      "https://aprellshop.ru/goods/F4630-Z/zebra5.jpg"
      ],
      "price": 11900,
      "oos": false

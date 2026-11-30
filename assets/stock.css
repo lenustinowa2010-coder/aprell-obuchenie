@@ -27,3 +27,11 @@
 .stock-table [hidden]{display:none}
 @media(max-width:600px){.stock-toolbar{gap:12px}.stock-toolbar>label:not(.stock-check){width:100%}.stock-statusbar{align-items:flex-start}.doc .stock-table th,.doc .stock-table td{padding:12px}.doc .stock-table{min-width:540px}}
 .doc .stock-table tbody th{text-transform:none;letter-spacing:normal;font-size:15px}
+
+.doc .model-stock-note{font-size:14px;line-height:1.5;color:var(--muted);margin:8px 0 12px}
+.doc .model-stock-note.stock-warning{color:#9b3d16}
+.doc .model-variants{min-width:880px}
+.doc .model-variants th{font-size:13px;white-space:normal}
+.doc .model-variants th:nth-child(n+4):nth-child(-n+6),.doc .model-variants [data-model-quantity]{text-align:right;min-width:85px;font-variant-numeric:tabular-nums}
+.doc .model-variants th:nth-child(4){min-width:110px}
+.doc .model-variants [data-model-quantity]{font-weight:500}

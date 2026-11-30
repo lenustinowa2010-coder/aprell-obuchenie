@@ -23,6 +23,13 @@
     for (const p of data.unmatchedStock) {
       if (typeof p.sku !== 'string' || stores.some(s => !Number.isFinite(p.quantities?.[s]))) throw new Error('Invalid unmatched stock');
     }
+    if (data.modelStocks !== undefined) {
+      if (!Array.isArray(data.modelStocks)) throw new Error('Invalid model stocks');
+      for (const p of data.modelStocks) {
+        if (!urlKey(p.url) || !['matched','unmatched'].includes(p.status) ||
+            stores.some(s => p.status === 'matched' ? !Number.isInteger(p.quantities?.[s]) : p.quantities?.[s] !== null)) throw new Error('Invalid model stock');
+      }
+    }
     return data;
   }
   function stale(data, now = Date.now()) { return now - Date.parse(data.asOf) > 90 * 60000; }
@@ -31,8 +38,65 @@
     return products.filter(p => words.every(w => norm(p.title + ' ' + p.sku).includes(w)) &&
       (!inStock || (store ? p.quantities[store] > 0 : stores.some(s => p.quantities[s] > 0))));
   }
-  if (typeof module !== 'undefined') module.exports = {validate, stale, select};
+  function urlKey(value) {
+    try { const u = new URL(value); return u.origin === 'https://aprellshop.ru' ? decodeURI(u.pathname).replace(/\/$/, '').toLowerCase() : null; } catch { return null; }
+  }
+  function productForURL(data, url) {
+    const key = urlKey(url); if (!key) return null;
+    const matches = data.products.filter(p => [p.url, ...(p.urls || [])].some(u => urlKey(u) === key));
+    if (matches.length > 1) return null;
+    if (matches[0]?.status === 'matched') return matches[0];
+    const models = (data.modelStocks || []).filter(p => urlKey(p.url) === key);
+    return models.length === 1 && models[0].status === 'matched' ? models[0] : (matches[0] || null);
+  }
+  if (typeof module !== 'undefined') module.exports = {validate, stale, select, productForURL};
   if (!root.document) return;
+  root.mountModelStock = function (container) {
+    if (!container.querySelector('[data-stock-url]')) return () => {};
+    let stopped = false, controller, snapshot, busy = false;
+    const statuses = [...container.querySelectorAll('[data-model-stock-status]')];
+    function showStatus(failed = false) {
+      const when = snapshot ? new Intl.DateTimeFormat('ru-RU', {timeZone:'Europe/Moscow',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).format(new Date(snapshot.asOf)) : '';
+      for (const node of statuses) {
+        node.textContent = snapshot
+          ? `${failed ? 'Не удалось проверить обновление. ' : ''}${stale(snapshot) ? 'Данные устарели. ' : ''}Остатки 1С на ${when} МСК · обновление каждый час · резервы не вычтены. «—» — остаток не подтверждён.`
+          : 'Остатки 1С временно недоступны. «—» не означает нулевой остаток.';
+        node.classList.toggle('stock-warning', failed || !snapshot || stale(snapshot));
+      }
+    }
+    function draw() {
+      container.querySelectorAll('[data-stock-url]').forEach(row => {
+        const p = productForURL(snapshot, row.dataset.stockUrl);
+        row.querySelectorAll('[data-model-quantity]').forEach(cell => {
+          const store = cell.dataset.modelQuantity;
+          const q = p?.status === 'matched' ? p.quantities[store] : null;
+          cell.textContent = q === null ? '—' : new Intl.NumberFormat('ru-RU').format(q);
+          cell.setAttribute('aria-label', `${labels[store]}: ${q === null ? 'остаток не подтверждён' : q + ' шт.'}`);
+          cell.title = q === null ? 'Нет подтверждённого сопоставления с 1С' : 'Фактический остаток 1С, резервы не вычтены';
+          cell.classList.toggle('stock-negative', q !== null && q < 0);
+          cell.classList.toggle('stock-zero', q === 0);
+        });
+      });
+      showStatus();
+    }
+    async function refresh() {
+      if (busy || stopped) return;
+      busy = true; controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 20000);
+      try {
+        const response = await fetch('/content/stock.json', {cache:'no-cache',signal:controller.signal});
+        if (!response.ok) throw new Error('Stock unavailable');
+        const next = validate(await response.json());
+        if (!stopped) { snapshot = next; draw(); }
+      } catch { if (!stopped) showStatus(true); }
+      finally { clearTimeout(timeout); busy = false; }
+    }
+    const visible = () => { if (!document.hidden) refresh(); };
+    document.addEventListener('visibilitychange', visible);
+    const interval = setInterval(visible, 5 * 60000);
+    refresh();
+    return () => { stopped = true; controller?.abort(); clearInterval(interval); document.removeEventListener('visibilitychange', visible); };
+  };
   root.mountStock = function (container) {
     const host = container.querySelector('[data-stock]');
     if (!host) return () => {};

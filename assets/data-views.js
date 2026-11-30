@@ -259,10 +259,14 @@
         ? `<strong>${money(v.price)}</strong> <span class="was">${money(v.oldPrice)}</span>`
         : (v.price ? money(v.price) : '—');
       const link = v.u ? `<a href="${esc(v.u)}" target="_blank" rel="noopener">на сайте</a>` : '';
-      return `<tr><td>${esc(v.c || '—')}</td><td>${esc(v.a || '')}</td><td>${price}</td><td>${link}</td></tr>`;
+      return `<tr data-stock-url="${esc(v.u || '')}"><td>${esc(v.c || '—')}</td><td>${esc(v.a || '')}</td><td>${price}</td>
+        <td data-model-quantity="warehouse" aria-label="Остаток загружается">—</td>
+        <td data-model-quantity="galereya" aria-label="Остаток загружается">—</td>
+        <td data-model-quantity="hollywood" aria-label="Остаток загружается">—</td><td>${link}</td></tr>`;
     }).join('');
     return `<h3>Цвета и цены</h3>
-      <table><thead><tr><th>Цвет</th><th>Артикул</th><th>Цена</th><th></th></tr></thead>
+      <p class="model-stock-note" data-model-stock-status>Загружаю остатки 1С…</p>
+      <table class="model-variants"><thead><tr><th scope="col">Цвет</th><th scope="col">Артикул</th><th scope="col">Цена</th><th scope="col">Основной склад</th><th scope="col">Галерея</th><th scope="col">Голливуд</th><th scope="col"><span class="model-stock-link-heading">Карточка</span></th></tr></thead>
       <tbody>${rows}</tbody></table>`;
   }
 
