@@ -15,9 +15,9 @@ test('model rows match the complete official URL, preserving colour and prefix',
  assert.equal(productForURL(d,'https://aprellshop.ru/catalog/sumka/mini-sumki/f4630-02'),null);
  assert.equal(productForURL(d,'https://evil.example/catalog/sumka/mini-sumki/f4630-01'),null);
 });
-test('verified former URLs work but conflicting aliases stay unknown',()=>{
+test('redirect aliases alone never establish model identity',()=>{
  const d=data();const old='https://aprellshop.ru/catalog/sumka/mini-sumki/old-colour';d.products[0].urls=[old];
- assert.equal(productForURL(d,old).sku,'F4630-01');
+ assert.equal(productForURL(d,old),null);
  d.products.push({...product,sku:'OTHER',urls:[old]});assert.equal(productForURL(d,old),null);
 });
 test('retired official page uses separately verified manager row, never guesses from base model',()=>{

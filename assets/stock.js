@@ -43,11 +43,13 @@
   }
   function productForURL(data, url) {
     const key = urlKey(url); if (!key) return null;
-    const matches = data.products.filter(p => [p.url, ...(p.urls || [])].some(u => urlKey(u) === key));
-    if (matches.length > 1) return null;
-    if (matches[0]?.status === 'matched') return matches[0];
     const models = (data.modelStocks || []).filter(p => urlKey(p.url) === key);
-    return models.length === 1 && models[0].status === 'matched' ? models[0] : (matches[0] || null);
+    if (models.length > 1) return null;
+    if (models[0]?.status === 'matched') return models[0];
+    // Redirect aliases can now point to a different model; only canonical URLs
+    // are safe without a separately verified model+colour row.
+    const matches = data.products.filter(p => urlKey(p.url) === key);
+    return matches.length === 1 ? matches[0] : null;
   }
   if (typeof module !== 'undefined') module.exports = {validate, stale, select, productForURL};
   if (!root.document) return;
