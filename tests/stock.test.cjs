@@ -27,3 +27,9 @@ test('retired official page uses separately verified manager row, never guesses 
  assert.equal(productForURL(d,url.replace('-20','-99')),null);
  d.modelStocks[0].quantities.hollywood=null;assert.throws(()=>validate(d));
 });
+const {amoContext, amoNote} = require('../assets/stock.js');
+function crmData(status='ok') {const d=data();d.amoHour={status,windowStart:'2026-11-30T12:00:00+03:00',windowEnd:d.asOf,unresolvedLines:status==='partial'?1:0};d.products[0].amoHourQuantity=status==='unavailable'?null:2;return d;}
+test('CRM estimate is separate and never changes factual warehouse or shops',()=>{const d=crmData();validate(d);assert.equal(amoContext(d,d.products[0]).estimate,2);assert.deepEqual(d.products[0].quantities,{warehouse:4,galereya:0,hollywood:-1});assert.match(amoNote(d),/могла быть уже списана/)});
+test('missing and partial CRM never become complete zeros or availability',()=>{for(const status of ['partial','unavailable']){const d=crmData(status);validate(d);assert.equal(amoContext(d,d.products[0]).estimate,null)}assert.equal(amoContext(data(),product).estimate,null);const d=crmData('partial');assert.match(amoContext(d,d.products[0]).label,/не менее 2/)});
+test('CRM data must share the stock cutoff and exact hourly window',()=>{for(const change of [d=>d.amoHour.windowEnd='2026-11-30T14:00:00+03:00',d=>d.amoHour.windowStart='bad',d=>d.products[0].amoHourQuantity=-1]){const d=crmData();change(d);assert.throws(()=>validate(d))}});
+test('estimate preserves negative difference instead of hiding overselling',()=>{const d=crmData();d.products[0].amoHourQuantity=6;assert.equal(amoContext(d,d.products[0]).estimate,-2)});
