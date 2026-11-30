@@ -1,0 +1,126 @@
+/* Official APRELL names and factual 1C balances; no source credentials in browser. */
+(function (root) {
+  'use strict';
+  const stores = ['warehouse', 'galereya', 'hollywood'];
+  const labels = {warehouse:'Основной склад', galereya:'Галерея', hollywood:'Голливуд'};
+  const norm = s => String(s || '').toLocaleLowerCase('ru').replace(/ё/g, 'е').trim();
+  function validate(data) {
+    if (!data || data.schemaVersion !== 1 || data.source !== '1C UNF' ||
+        !Number.isFinite(Date.parse(data.asOf)) || !Array.isArray(data.products) || !data.products.length ||
+        !Array.isArray(data.unmatchedStock)) throw new Error('Invalid stock snapshot');
+    const seen = new Set();
+    for (const p of data.products) {
+      if (typeof p.sku !== 'string' || !p.sku || typeof p.title !== 'string' || !p.title ||
+          !['matched','unmatched','ambiguous'].includes(p.status) || seen.has(p.sku.toUpperCase())) throw new Error('Invalid stock product');
+      seen.add(p.sku.toUpperCase());
+      const url = new URL(p.url);
+      if (url.origin !== 'https://aprellshop.ru' || !url.pathname.startsWith('/catalog/')) throw new Error('Invalid product link');
+      for (const s of stores) {
+        const q = p.quantities?.[s];
+        if (p.status === 'matched' ? !Number.isInteger(q) : q !== null) throw new Error('Invalid quantity');
+      }
+    }
+    for (const p of data.unmatchedStock) {
+      if (typeof p.sku !== 'string' || stores.some(s => !Number.isFinite(p.quantities?.[s]))) throw new Error('Invalid unmatched stock');
+    }
+    return data;
+  }
+  function stale(data, now = Date.now()) { return now - Date.parse(data.asOf) > 90 * 60000; }
+  function select(products, query, store, inStock) {
+    const words = norm(query).split(/\s+/).filter(Boolean);
+    return products.filter(p => words.every(w => norm(p.title + ' ' + p.sku).includes(w)) &&
+      (!inStock || (store ? p.quantities[store] > 0 : stores.some(s => p.quantities[s] > 0))));
+  }
+  if (typeof module !== 'undefined') module.exports = {validate, stale, select};
+  if (!root.document) return;
+  root.mountStock = function (container) {
+    const host = container.querySelector('[data-stock]');
+    if (!host) return () => {};
+    host.innerHTML = `<div class="stock-toolbar">
+      <label class="stock-search">Сумка, артикул или цвет<input type="search" data-search placeholder="Например, W5120 или бордовый" autocomplete="off"></label>
+      <label>Склад<select data-store aria-label="Склад"><option value="">Все склады</option><option value="warehouse">Основной склад</option><option value="galereya">Галерея</option><option value="hollywood">Голливуд</option></select></label>
+      <label class="stock-check"><input type="checkbox" data-positive> Только в наличии</label>
+    </div>
+    <div class="stock-statusbar"><p data-status role="status">Загружаю остатки из 1С…</p><button type="button" data-refresh>Проверить обновление</button></div>
+    <p class="stock-note">Фактические остатки 1С, шт. Резервы не вычтены. Обновление каждый час. Время московское.</p>
+    <p data-count class="stock-count" aria-live="polite"></p>
+    <div class="stock-table-wrap" tabindex="0" role="region" aria-label="Остатки сумок по складам"><table class="stock-table"><thead><tr><th scope="col">Сумка / артикул</th><th scope="col" data-column="warehouse">Основной склад</th><th scope="col" data-column="galereya">Галерея</th><th scope="col" data-column="hollywood">Голливуд</th></tr></thead><tbody data-rows></tbody></table></div>
+    <p data-empty hidden>По этому запросу сумок нет. Измените поиск или отключите фильтр наличия.</p>
+    <details class="stock-unmatched" hidden><summary data-unmatched-title></summary><p>Для этих позиций с остатками в 1С не найдена однозначная карточка на aprellshop.ru. Показаны артикулы; название не подставляется. Позиции с одинаковым артикулом могут быть разными записями 1С.</p><div class="stock-table-wrap" tabindex="0" role="region" aria-label="Несопоставленные артикулы"><table class="stock-table"><thead><tr><th scope="col">Артикул 1С</th><th scope="col">Основной склад</th><th scope="col">Галерея</th><th scope="col">Голливуд</th></tr></thead><tbody data-unmatched-rows></tbody></table></div></details>`;
+    const $ = s => host.querySelector(s);
+    let snapshot, busy = false, disposed = false, controller, failed = false;
+    const date = value => new Intl.DateTimeFormat('ru-RU', {timeZone:'Europe/Moscow',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(value));
+    function status() {
+      if (!snapshot) return;
+      const old = stale(snapshot);
+      $('[data-status]').textContent = `${failed ? 'Не удалось проверить обновление. ' : ''}${old ? 'Данные устарели. ' : ''}Остатки на ${date(snapshot.asOf)} МСК`;
+      $('[data-status]').classList.toggle('stock-warning', old || failed);
+    }
+    function quantityCell(value) {
+      const td = document.createElement('td');
+      td.textContent = value === null ? '—' : new Intl.NumberFormat('ru-RU').format(value);
+      if (value === null) td.setAttribute('aria-label','Нет подтверждённого сопоставления с 1С');
+      td.className = value < 0 ? 'stock-negative' : value === 0 ? 'stock-zero' : '';
+      return td;
+    }
+    function draw() {
+      if (!snapshot) return;
+      const store = $('[data-store]').value;
+      const rows = select(snapshot.products, $('[data-search]').value, store, $('[data-positive]').checked);
+      const fragment = document.createDocumentFragment();
+      rows.forEach(p => {
+        const tr = document.createElement('tr'), th = document.createElement('th'); th.scope = 'row';
+        const link = document.createElement('a'); link.textContent = p.title; link.href = p.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
+        const sku = document.createElement('small'); sku.textContent = p.sku;
+        th.append(link, sku);
+        if (p.status !== 'matched') { const note = document.createElement('small'); note.className = 'stock-warning'; note.textContent = p.status === 'ambiguous' ? 'Несколько совпадений в 1С' : 'Не найдено совпадение в 1С'; th.append(note); }
+        tr.append(th);
+        stores.forEach(s => { const td = quantityCell(p.quantities[s]); td.hidden = !!store && store !== s; tr.append(td); });
+        fragment.append(tr);
+      });
+      $('[data-rows]').replaceChildren(fragment);
+      host.querySelectorAll('[data-column]').forEach(th => { th.hidden = !!store && th.dataset.column !== store; });
+      $('[data-empty]').hidden = rows.length !== 0;
+      $('[data-count]').textContent = `Показано ${rows.length} из ${snapshot.products.length} вариантов · «—» означает, что остаток не подтверждён`;
+      status();
+    }
+    function drawUnmatched() {
+      const items = snapshot.unmatchedStock;
+      $('.stock-unmatched').hidden = items.length === 0;
+      $('[data-unmatched-title]').textContent = `Без карточки на сайте: ${items.length} позиций с остатками`;
+      const fragment = document.createDocumentFragment();
+      items.forEach(p => { const tr = document.createElement('tr'), th = document.createElement('th'); th.scope = 'row'; th.textContent = p.sku; tr.append(th); stores.forEach(s => tr.append(quantityCell(p.quantities[s]))); fragment.append(tr); });
+      $('[data-unmatched-rows]').replaceChildren(fragment);
+    }
+    async function refresh() {
+      if (busy || disposed) return;
+      busy = true; $('[data-refresh]').disabled = true;
+      controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 20000);
+      try {
+        const res = await fetch('/content/stock.json', {cache:'no-cache',signal:controller.signal});
+        if (!res.ok) throw new Error('Stock unavailable');
+        const data = validate(await res.json());
+        if (disposed) return;
+        snapshot = data; failed = false; draw(); drawUnmatched();
+      } catch (error) {
+        if (disposed) return;
+        failed = true;
+        if (snapshot) status();
+        else { $('[data-status]').textContent = 'Остатки временно недоступны. Нажмите «Проверить обновление», чтобы повторить загрузку.'; $('[data-status]').classList.add('stock-warning'); }
+      } finally {
+        clearTimeout(timeout); busy = false;
+        if (!disposed) $('[data-refresh]').disabled = false;
+      }
+    }
+    $('[data-search]').addEventListener('input', draw);
+    $('[data-store]').addEventListener('change', draw);
+    $('[data-positive]').addEventListener('change', draw);
+    $('[data-refresh]').addEventListener('click', refresh);
+    const interval = setInterval(() => { status(); if (!document.hidden) refresh(); }, 5 * 60000);
+    const visible = () => { if (!document.hidden) refresh(); };
+    document.addEventListener('visibilitychange', visible);
+    refresh();
+    return () => { disposed = true; clearInterval(interval); controller?.abort(); document.removeEventListener('visibilitychange',visible); };
+  };
+})(typeof window !== 'undefined' ? window : globalThis);

@@ -53,7 +53,7 @@ test('catalog requests run concurrently and are shared; late catalog cannot repl
   const oldRoute=h.run('route()');
   const sameLoad=h.run('loadCatalogParts()');
   await flush();
-  assert.equal(waiting.size,3);
+  assert.equal(waiting.size,5);
   h.context.location.hash='#/05-promo';
   await h.run('route()');
   for(const [url,resolve] of waiting) resolve(response(url.endsWith('data.json') ? {models:[]} : {items:[],models:[]}));

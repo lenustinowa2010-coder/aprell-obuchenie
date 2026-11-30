@@ -26,6 +26,7 @@ const slugify = s => s.toLowerCase().trim()
 const pendingLoads = new Map();
 let backgroundReady, backgroundFinished = false, backgroundFailed = false;
 let routeVersion = 0;
+let unmountStock = null;
 const catalogSections = [
   { slug: 'models', title: 'Модели', order: 6, noSub: true },
   { slug: 'accessories', title: 'Аксессуары', order: 7, noSub: true },
@@ -68,6 +69,8 @@ async function boot() {
     state.parts = index.map(it => ({ ...it, slug: it.file.replace(/\.md$/, ''),
       subtitle: it.subtitle || '', html: '' }));
     state.parts.push(...catalogSections.map(p => ({ ...p, subtitle: '', html: '' })));
+    state.parts.push({slug:'stock', title:'Остатки сумок', order:5.5, noSub:true, loaded:true,
+      subtitle:'Названия и цвета — как на aprellshop.ru', html:'<section data-stock aria-label="Остатки сумок из 1С"></section>'});
     state.parts.sort((a, b) => a.order - b.order);
     state.parts.forEach(p => { state.byslug[p.slug] = p; });
     buildNav();
@@ -507,6 +510,8 @@ function setupLazyMedia(root) {
 function render(slug, anchor) {
   const p = state.byslug[slug] || state.parts[0];
   if (!p) return;
+  unmountStock?.();
+  unmountStock = null;
   state.current = p.slug;
 
   const doc = $('#doc');
@@ -555,6 +560,7 @@ function render(slug, anchor) {
 
   [...wrap.childNodes].forEach(n => doc.appendChild(n));
   setupLazyMedia(doc);
+  if (p.slug === "stock") unmountStock = window.mountStock?.(doc);
   if (p.slug === "04-returns") window.mountReturns?.(doc);
 
   const modelQ = doc.querySelector('#model-q');

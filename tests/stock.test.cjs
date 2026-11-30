@@ -1,0 +1,10 @@
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const {validate, stale, select} = require('../assets/stock.js');
+const product = {sku:'F4630-01',title:'Сумка F4630 Чёрный',url:'https://aprellshop.ru/catalog/sumka/mini-sumki/f4630-01',status:'matched',quantities:{warehouse:4,galereya:0,hollywood:-1}};
+const data = () => ({schemaVersion:1,source:'1C UNF',asOf:'2026-11-30T13:00:00+03:00',products:[structuredClone(product)],unmatchedStock:[]});
+test('valid stock preserves real zeros and negative balances',()=>{assert.equal(validate(data()).products[0].quantities.hollywood,-1)});
+test('unmatched is unknown, never zero',()=>{const d=data(); d.products[0].status='unmatched'; assert.throws(()=>validate(d)); d.products[0].quantities={warehouse:null,galereya:null,hollywood:null}; assert.equal(validate(d).products[0].quantities.warehouse,null)});
+test('invalid stock cannot replace the last good snapshot',()=>{for(const change of [p=>p.url='https://evil.example/',p=>p.quantities.warehouse='4',p=>p.quantities.galereya=null]){const d=data();change(d.products[0]);assert.throws(()=>validate(d))}});
+test('old snapshots are visibly stale even if the browser just fetched them',()=>{const d=data();assert.equal(stale(d,Date.parse(d.asOf)+91*60000),true);assert.equal(stale(d,Date.parse(d.asOf)+30*60000),false)});
+test('search includes official colour and exact prefixes',()=>{const rows=[product,{...product,sku:'4630-01',title:'Сумка 4630 Чёрный'}]; assert.equal(select(rows,'F4630 черный','',false).length,1); assert.equal(select(rows,'','galereya',true).length,0);assert.equal(select(rows,'','warehouse',true).length,2)});
