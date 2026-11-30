@@ -98,7 +98,7 @@
       const when = snapshot ? new Intl.DateTimeFormat('ru-RU', {timeZone:'Europe/Moscow',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).format(new Date(snapshot.asOf)) : '';
       for (const node of statuses) {
         node.textContent = snapshot
-          ? `${failed ? 'Не удалось проверить обновление. ' : ''}${stale(snapshot) ? 'Данные устарели. ' : ''}Остатки 1С на ${when} МСК · обновление каждый час · резервы не вычтены. «—» — остаток не подтверждён. ${amoNote(snapshot)}`
+          ? `Обновлено ${when} МСК`
           : 'Остатки 1С временно недоступны. «—» не означает нулевой остаток.';
         node.classList.toggle('stock-warning', failed || !snapshot || stale(snapshot));
       }
@@ -146,8 +146,6 @@
       <label class="stock-check"><input type="checkbox" data-positive> Только в наличии</label>
     </div>
     <div class="stock-statusbar"><p data-status role="status">Загружаю остатки из 1С…</p><button type="button" data-refresh>Проверить обновление</button></div>
-    <p class="stock-note">Фактические остатки 1С, шт. Резервы не вычтены. Обновление каждый час. Время московское.</p>
-    <p data-amo-note class="stock-note"></p>
     <p data-count class="stock-count" aria-live="polite"></p>
     <div class="stock-table-wrap" tabindex="0" role="region" aria-label="Остатки сумок по складам"><table class="stock-table"><thead><tr><th scope="col">Сумка / артикул</th><th scope="col" data-column="warehouse">Основной склад</th><th scope="col" data-column="galereya">Галерея</th><th scope="col" data-column="hollywood">Голливуд</th></tr></thead><tbody data-rows></tbody></table></div>
     <p data-empty hidden>По этому запросу сумок нет. Измените поиск или отключите фильтр наличия.</p>
@@ -158,7 +156,7 @@
     function status() {
       if (!snapshot) return;
       const old = stale(snapshot);
-      $('[data-status]').textContent = `${failed ? 'Не удалось проверить обновление. ' : ''}${old ? 'Данные устарели. ' : ''}Остатки на ${date(snapshot.asOf)} МСК`;
+      $('[data-status]').textContent = `Обновлено ${date(snapshot.asOf)} МСК`;
       $('[data-status]').classList.toggle('stock-warning', old || failed);
     }
     function quantityCell(value) {
@@ -170,7 +168,6 @@
     }
     function draw() {
       if (!snapshot) return;
-      $('[data-amo-note]').textContent = amoNote(snapshot);
       const store = $('[data-store]').value;
       const rows = select(snapshot.products, $('[data-search]').value, store, $('[data-positive]').checked);
       const fragment = document.createDocumentFragment();
