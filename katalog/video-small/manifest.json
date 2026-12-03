@@ -1218,5 +1218,13 @@
   "/katalog/media/0199/w199-black-dark-brown-comparison.mp4": {
     "url": "/katalog/video-small/w199-black-dark-brown-comparison.mp4",
     "size": 8569857
+  },
+  "/katalog/media/0199/w199-black-extra-1.mp4": {
+    "url": "/katalog/video-small/w199-black-extra-1.mp4",
+    "size": 4171441
+  },
+  "/katalog/media/0199/w199-black-extra-2.mp4": {
+    "url": "/katalog/video-small/w199-black-extra-2.mp4",
+    "size": 3608201
   }
 }

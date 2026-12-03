@@ -8496,6 +8496,26 @@
               "poster": "/katalog/media/0199/w199-black-unboxing.jpg",
               "type": "video",
               "size": 27912068
+            },
+            {
+              "name": "W199 чёрная — видео 1.mp4",
+              "url": "/katalog/media/0199/w199-black-extra-1.mp4",
+              "poster": "/katalog/media/0199/w199-black-extra-1.jpg",
+              "type": "video",
+              "size": 6819429
+            },
+            {
+              "name": "W199 чёрная — видео 2.mp4",
+              "url": "/katalog/media/0199/w199-black-extra-2.mp4",
+              "poster": "/katalog/media/0199/w199-black-extra-2.jpg",
+              "type": "video",
+              "size": 5884096
+            },
+            {
+              "name": "W199 чёрная — фото.jpg",
+              "url": "/katalog/media/0199/w199-black-extra-photo.jpg",
+              "type": "image",
+              "size": 352945
             }
           ]
         },
