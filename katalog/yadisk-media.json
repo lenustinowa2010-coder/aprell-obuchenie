@@ -1693,7 +1693,7 @@
           ]
         },
         {
-          "name": "Зебра",
+          "name": "Принт зебра",
           "files": [
             {
               "name": "4630-zebra-20261018.mp4",
@@ -1719,11 +1719,19 @@
               "url": "/katalog/media/4630/4630-zebra-8.jpg",
               "type": "image",
               "size": 1239066
+            },
+            {
+              "name": "f4630-z-zebra-img-2988.mp4",
+              "url": "/katalog/media/4630/f4630-z-zebra-img-2988.mp4",
+              "type": "video",
+              "size": 2169605,
+              "poster": "/katalog/media/4630/f4630-z-zebra-img-2988-poster.jpg"
             }
-          ]
+          ],
+          "siteArt": "F4630-Z"
         },
         {
-          "name": "Жираф",
+          "name": "Принт жираф",
           "files": [
             {
               "name": "4630-giraffe-77.jpg",
@@ -1748,6 +1756,40 @@
               "url": "/katalog/media/4630/4630-giraffe-13.jpg",
               "type": "image",
               "size": 614767
+            },
+            {
+              "name": "f4630-g-giraffe-img-2986.mp4",
+              "url": "/katalog/media/4630/f4630-g-giraffe-img-2986.mp4",
+              "type": "video",
+              "size": 3900340,
+              "poster": "/katalog/media/4630/f4630-g-giraffe-img-2986-poster.jpg"
+            }
+          ],
+          "siteArt": "F4630-G"
+        },
+        {
+          "name": "Леопардовый принт",
+          "siteArt": "F4630-L",
+          "files": [
+            {
+              "name": "f4630-l-leopard-img-2984.mp4",
+              "url": "/katalog/media/4630/f4630-l-leopard-img-2984.mp4",
+              "type": "video",
+              "size": 2179915,
+              "poster": "/katalog/media/4630/f4630-l-leopard-img-2984-poster.jpg"
+            }
+          ]
+        },
+        {
+          "name": "Принт далматин",
+          "siteArt": "F4630-D",
+          "files": [
+            {
+              "name": "f4630-d-dalmatian-img-2987.mp4",
+              "url": "/katalog/media/4630/f4630-d-dalmatian-img-2987.mp4",
+              "type": "video",
+              "size": 3987969,
+              "poster": "/katalog/media/4630/f4630-d-dalmatian-img-2987-poster.jpg"
             }
           ]
         }
