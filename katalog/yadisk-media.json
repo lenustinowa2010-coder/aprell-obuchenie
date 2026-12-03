@@ -8516,6 +8516,13 @@
               "url": "/katalog/media/0199/w199-black-extra-photo.jpg",
               "type": "image",
               "size": 352945
+            },
+            {
+              "name": "Сравнение W199 — чёрный и тёмно-коричневый.mp4",
+              "url": "/katalog/media/0199/w199-black-dark-brown-comparison.mp4",
+              "poster": "/katalog/media/0199/w199-black-dark-brown-comparison.jpg",
+              "type": "video",
+              "size": 9667479
             }
           ]
         },
@@ -8534,12 +8541,7 @@
               "poster": "/katalog/media/0199/dark-brown-video-poster.jpg",
               "type": "video",
               "size": 9125038
-            }
-          ]
-        },
-        {
-          "name": "Сравнение цветов",
-          "files": [
+            },
             {
               "name": "Сравнение W199 — чёрный и тёмно-коричневый.mp4",
               "url": "/katalog/media/0199/w199-black-dark-brown-comparison.mp4",
