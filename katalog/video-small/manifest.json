@@ -1210,5 +1210,13 @@
   "/katalog/media/5116/5116-vk-456239295-original.mp4": {
     "url": "/katalog/media/5116/5116-vk-456239295-small.mp4",
     "size": 6494582
+  },
+  "/katalog/media/0199/w199-black-unboxing.mp4": {
+    "url": "/katalog/video-small/w199-black-unboxing.mp4",
+    "size": 9106640
+  },
+  "/katalog/media/0199/w199-black-dark-brown-comparison.mp4": {
+    "url": "/katalog/video-small/w199-black-dark-brown-comparison.mp4",
+    "size": 8569857
   }
 }
