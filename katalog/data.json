@@ -1495,7 +1495,7 @@
    "art": "5110",
    "full": "W5110",
    "cat": "",
-   "colors": "бежевый,бордовый, темно-коричневый",
+   "colors": "бежевый,бордовый, темно-коричневый, чёрный",
    "material": "цельная воловья кожа",
    "lining": "нет",
    "price": 19900,
@@ -1575,6 +1575,22 @@
       "https://aprellshop.ru/assets/cache_image/goods/5110-10/5053_680x1054_4a4.jpg",
       "https://aprellshop.ru/assets/cache_image/goods/5110-10/1129_680x1054_4a4.jpg",
       "https://aprellshop.ru/assets/cache_image/goods/5110-10/6649_680x1054_4a4.jpg"
+     ],
+     "price": 19900
+    },
+    {
+     "a": "W5110",
+     "c": "Чёрный",
+     "u": "https://aprellshop.ru/catalog/sumka/bolshie-sumki/w5110-99",
+     "i": [
+      "media/5110/5110-black-1.jpg",
+      "media/5110/5110-black-2.jpg",
+      "media/5110/5110-black-3.jpg",
+      "media/5110/5110-black-4.jpg",
+      "media/5110/5110-black-5.jpg",
+      "media/5110/5110-black-6.jpg",
+      "media/5110/5110-black-7.jpg",
+      "media/5110/5110-black-8.jpg"
      ],
      "price": 19900
     }

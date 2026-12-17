@@ -3035,6 +3035,18 @@
               "size": 4309653
             }
           ]
+        },
+        {
+          "name": "чёрная",
+          "files": [
+            {
+              "name": "5110-black.mp4",
+              "url": "/katalog/media/5110/5110-black.mp4",
+              "poster": "/katalog/media/5110/5110-black-poster.jpg",
+              "type": "video",
+              "size": 21081933
+            }
+          ]
         }
       ]
     },
